@@ -1,0 +1,252 @@
+Install dependencies
+npm init -y
+npm install objection knex pg
+Uses:
+Knex.js
+PostgreSQL
+
+npm install knex
+👉 Internally:
+
+Adds knex to package.json
+
+Downloads knex → node_modules
+
+Locks version → package-lock.json
+When we install packages like objection, knex, and pg, npm also installs their dependencies, 
+which results in many folders inside node_modules. 
+This is because each package relies on other packages to function.
+
+Module = file with export/import
+Package = folder with package.json
+Function = independent block of code
+Method = function inside object/class
+
+Let’s walk through this **line-by-line flow** in a very clear, beginner-friendly way 👇
+
+---
+
+# 🔧 Code
+
+```js
+module.exports = {
+  development: {
+    client: 'pg',
+    connection: {
+      host: '127.0.0.1',
+      user: 'postgres',
+      password: 'your_password',
+      database: 'practice_db'
+    }
+  }
+};
+```
+
+---
+
+# 🧠 What is this file doing?
+
+👉 This file is **exporting database configuration**
+👉 Other files (like `db.js`) will **import and use it**
+
+---
+
+# 🔄 Step-by-Step Flow
+
+## 1️⃣ `module.exports = {...}`
+
+👉 This is a **Node.js export**
+
+It means:
+
+> “I am making this object available to other files”
+
+---
+
+### 🧠 Example:
+
+In another file:
+
+```js
+const config = require('./knexfile');
+```
+
+👉 Now `config` will contain this entire object
+
+---
+
+## 2️⃣ `development` key
+
+```js
+development: { ... }
+```
+
+👉 This represents an **environment**
+
+### Why?
+
+In real projects, you have:
+
+* `development` → your local machine
+* `testing` → test server
+* `production` → live app
+
+---
+
+### 🧠 So this means:
+
+> “Use these DB settings when running locally”
+
+---
+
+## 3️⃣ `client: 'pg'`
+
+```js
+client: 'pg'
+```
+
+👉 This tells Knex:
+
+> “Use PostgreSQL database”
+
+---
+
+### Other possible values:
+
+* `'mysql'`
+* `'sqlite3'`
+
+---
+
+## 4️⃣ `connection` object
+
+```js
+connection: {
+  host: '127.0.0.1',
+  user: 'postgres',
+  password: 'your_password',
+  database: 'practice_db'
+}
+```
+
+👉 This is the **actual DB connection info**
+
+---
+
+### Breakdown:
+
+### 🖥️ `host: '127.0.0.1'`
+
+👉 Your database is running on **your local machine**
+
+---
+
+### 👤 `user: 'postgres'`
+
+👉 Default PostgreSQL username
+
+---
+
+### 🔐 `password: 'your_password'`
+
+👉 Your DB password
+
+---
+
+### 🗄️ `database: 'practice_db'`
+
+👉 Which database to connect to
+
+---
+
+# 🔄 FULL FLOW (IMPORTANT 🚀)
+
+## When your app starts:
+
+### Step 1:
+
+```js
+const config = require('./knexfile');
+```
+
+👉 Loads this configuration
+
+---
+
+### Step 2:
+
+```js
+const knex = Knex(config.development);
+```
+
+👉 Knex reads:
+
+* client → PostgreSQL
+* connection → credentials
+
+---
+
+### Step 3:
+
+Knex internally does something like:
+
+```sql
+CONNECT TO practice_db
+USER postgres
+PASSWORD your_password
+```
+
+---
+
+### Step 4:
+
+Connection is established ✅
+
+Now you can run queries:
+
+```js
+knex('users').select('*');
+```
+
+---
+
+# 🧠 Simple Real-Life Analogy
+
+Think of this file like:
+
+📶 **WiFi Settings**
+
+| Field    | Meaning        |
+| -------- | -------------- |
+| host     | Router address |
+| user     | Username       |
+| password | Password       |
+| database | Which network  |
+
+---
+
+# 🎯 One-Line Flow
+
+👉 Export config → Import config → Knex reads it → Connects to DB → Queries run
+
+---
+
+# 🔥 Interview Answer
+
+If asked:
+
+👉 *“Explain knexfile.js flow”*
+
+You can say:
+
+> knexfile.js exports database configuration. When the application starts, Knex imports this configuration, reads the client and connection details, and establishes a connection to the specified database environment like development or production.
+
+---
+
+If you want next level understanding, I can show:
+
+✅ What happens internally inside Knex
+✅ How connection pooling works
+✅ Common mistakes beginners make
+
+Just tell me 👍
